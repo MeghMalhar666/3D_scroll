@@ -94,25 +94,25 @@ function HeroCanvas() {
 
 function HeroContent() {
   const contentRef = useRef(null)
+  const [gsapLoaded, setGsapLoaded] = useState(false)
 
   useEffect(() => {
     if (!contentRef.current) return
     
-    // Force visibility immediately
-    const elements = contentRef.current.querySelectorAll('[data-animate]')
-    elements.forEach(el => {
-      el.style.opacity = '1'
-      el.style.transform = 'translateY(0)'
-    })
-
-    // Then enhance with GSAP if available
+    // Elements are ALREADY visible via inline styles
+    // Only enhance with GSAP if it loads successfully
     try {
+      setGsapLoaded(true)
+      
       const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
-      tl.fromTo('.hero-eyebrow', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.9, delay: 0.4 })
-        .fromTo('.hero-headline', { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 1.2 }, '-=0.5')
-        .fromTo('.hero-subtext', { opacity: 0, y: 35 }, { opacity: 1, y: 0, duration: 1 }, '-=0.7')
-        .fromTo('.hero-cta', { opacity: 0, y: 35 }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.12 }, '-=0.5')
-        .fromTo('.hero-scroll', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.8 }, '-=0.3')
+      
+      // Only animate elements that are already visible - animate FROM current state
+      tl.from('.hero-eyebrow', { y: 30, opacity: 0, duration: 0.9, delay: 0.4 }, 0)
+        .from('.hero-headline', { y: 50, opacity: 0, duration: 1.2 }, '-=0.5')
+        .from('.hero-subtext', { y: 35, opacity: 0, duration: 1 }, '-=0.7')
+        .from('.hero-cta', { y: 35, opacity: 0, duration: 0.8, stagger: 0.12 }, '-=0.5')
+        .from('.hero-scroll', { y: 20, opacity: 0, duration: 0.8 }, '-=0.3')
+      
       return () => tl.kill()
     } catch (e) {
       console.warn('GSAP not available:', e)
@@ -122,21 +122,21 @@ function HeroContent() {
   return (
     <div ref={contentRef} className="relative z-20 flex flex-col items-center justify-center min-h-screen px-6 md:px-12 lg:px-20 xl:px-32 text-center" style={{ position: 'relative', zIndex: 20 }}>
       <div className="max-w-6xl w-full">
-        <p className="hero-eyebrow eyebrow" data-animate style={{ opacity: 1, visibility: 'visible' }}>THE ENGINE OF MODERN COMPUTING</p>
-        <h1 className="hero-headline heading-xl mb-10" data-animate style={{ opacity: 1, visibility: 'visible' }}>
+        <p className="hero-eyebrow eyebrow" style={{ opacity: 1, visibility: 'visible' }}>THE ENGINE OF MODERN COMPUTING</p>
+        <h1 className="hero-headline heading-xl mb-10" style={{ opacity: 1, visibility: 'visible' }}>
           THE FUTURE<br />
           <span className="text-gradient-green">IS COMPUTED.</span>
         </h1>
-        <p className="hero-subtext body-xl text-silver/65 mb-16 max-w-3xl mx-auto leading-relaxed" data-animate style={{ opacity: 1, visibility: 'visible' }}>
+        <p className="hero-subtext body-xl text-silver/65 mb-16 max-w-3xl mx-auto leading-relaxed" style={{ opacity: 1, visibility: 'visible' }}>
           Accelerating the world&apos;s most ambitious ideas through accelerated computing and artificial intelligence.
         </p>
-        <div className="hero-cta flex flex-col sm:flex-row items-center justify-center gap-6" data-animate style={{ opacity: 1, visibility: 'visible' }}>
+        <div className="hero-cta flex flex-col sm:flex-row items-center justify-center gap-6" style={{ opacity: 1, visibility: 'visible' }}>
           <button className="btn-primary"><span>Explore NVIDIA</span></button>
           <button className="btn-secondary"><span>Discover the Technology</span></button>
         </div>
       </div>
       
-      <div className="hero-scroll absolute bottom-14 left-1/2 -translate-x-1/2 flex flex-col items-center gap-4" data-animate style={{ opacity: 1, visibility: 'visible' }}>
+      <div className="hero-scroll absolute bottom-14 left-1/2 -translate-x-1/2 flex flex-col items-center gap-4" style={{ opacity: 1, visibility: 'visible' }}>
         <div className="w-px h-20 bg-gradient-to-b from-transparent via-nvidia-green/60 to-transparent" />
         <div className="flex items-center gap-2 text-xs tracking-[0.25em] uppercase text-silver/45">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
@@ -165,7 +165,6 @@ function Hero() {
 
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-nvidia-black" style={{ position: 'relative' }}>
-      {/* 3D Background - non-blocking, behind everything */}
       {webglSupported === true && !webglError && (
         <div className="absolute inset-0" style={{ zIndex: 0, pointerEvents: 'none' }} aria-hidden="true">
           <ErrorBoundary fallback={null} onError={() => setWebglError(true)}>
@@ -176,10 +175,8 @@ function Hero() {
         </div>
       )}
       
-      {/* Content - ALWAYS visible, high z-index */}
       <HeroContent />
       
-      {/* Noise overlay */}
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true" style={{
         zIndex: 10,
         opacity: 0.02,
